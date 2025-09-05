@@ -1,10 +1,8 @@
-import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     kotlin("jvm") version "2.0.21"
     kotlin("plugin.serialization") version "2.0.21"
-    id("com.github.johnrengelman.shadow") version "8.1.1"
     id("com.google.cloud.tools.jib") version "3.4.3"
     application
 }
@@ -24,7 +22,7 @@ java {
 
 dependencies {
     // Javalin - lightweight web framework
-    implementation("io.javalin:javalin:6.3.0")
+    implementation("io.javalin:javalin:6.7.0")
     
     // JSON serialization
     implementation("com.fasterxml.jackson.core:jackson-databind:2.17.2")
@@ -48,11 +46,6 @@ tasks.withType<KotlinCompile> {
     }
 }
 
-tasks.withType<JavaCompile> {
-    sourceCompatibility = "21"
-    targetCompatibility = "21"
-}
-
 tasks.test {
     useJUnitPlatform()
 }
@@ -65,20 +58,7 @@ application {
     mainClass.set("com.example.javalinrest.ApplicationKt")
 }
 
-tasks.withType<ShadowJar> {
-    archiveBaseName.set("javalinrest")
-    archiveClassifier.set("")
-    archiveVersion.set("")
-    manifest {
-        attributes["Main-Class"] = "com.example.javalinrest.ApplicationKt"
-    }
-    minimize {
-        exclude(dependency("org.slf4j:.*"))
-        exclude(dependency("com.fasterxml.jackson.*:.*"))
-    }
-}
-
-// Jib configuration for Docker image
+// Jib configuration for Docker image (builds without shadow JAR)
 jib {
     from {
         image = "eclipse-temurin:21-jre-alpine"
@@ -106,13 +86,5 @@ tasks.register("buildDockerImage") {
     doLast {
         println("Docker image built: javalinrest:latest")
         println("Run with: docker run -p 8080:8080 javalinrest:latest")
-    }
-}
-
-// Task to print Java version for debugging
-tasks.register("javaVersion") {
-    doLast {
-        println("Gradle is using Java: ${System.getProperty("java.version")}")
-        println("Java home: ${System.getProperty("java.home")}")
     }
 }
