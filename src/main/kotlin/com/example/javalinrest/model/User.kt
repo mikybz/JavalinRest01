@@ -1,6 +1,5 @@
 package com.example.javalinrest.model
 
-
 import java.time.LocalDateTime
 import java.util.UUID
 

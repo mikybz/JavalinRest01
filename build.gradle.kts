@@ -1,5 +1,5 @@
-
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     kotlin("jvm") version "2.0.21"
@@ -20,13 +20,16 @@ dependencies {
     // Javalin - lightweight web framework
     implementation("io.javalin:javalin:6.3.0")
 
+    // Javalin OpenAPI plugin for auto-generation
+    implementation("io.javalin.community.openapi:javalin-openapi-plugin:6.3.0")
+
     // JSON serialization
     implementation("com.fasterxml.jackson.core:jackson-databind:2.17.2")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.17.2")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.2")
 
-    // OpenAPI/Swagger support for Javalin - using the bundle
-    implementation("io.javalin:javalin-bundle:6.3.0")
+    // Swagger UI
+    implementation("io.javalin.community.openapi:javalin-swagger-plugin:6.3.0")
 
     // Logging
     implementation("org.slf4j:slf4j-simple:2.0.16")
@@ -37,6 +40,12 @@ dependencies {
     testImplementation("io.rest-assured:rest-assured:5.5.0")
     testImplementation("io.rest-assured:kotlin-extensions:5.5.0")
     testImplementation("org.assertj:assertj-core:3.26.3")
+}
+
+tasks.withType<KotlinCompile> {
+    kotlinOptions {
+        jvmTarget = "21"
+    }
 }
 
 tasks.test {
@@ -61,6 +70,7 @@ tasks.withType<ShadowJar> {
     minimize {
         exclude(dependency("org.slf4j:.*"))
         exclude(dependency("com.fasterxml.jackson.*:.*"))
+        exclude(dependency("io.javalin.community.openapi:.*"))
     }
 }
 

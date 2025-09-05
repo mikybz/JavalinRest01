@@ -8,8 +8,11 @@ import io.javalin.json.JavalinJackson
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.KotlinModule
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
-import io.javalin.openapi.plugin.OpenApiPlugin
-import io.javalin.openapi.plugin.swagger.SwaggerPlugin
+import io.javalin.community.openapi.plugin.OpenApiPlugin
+import io.javalin.community.openapi.plugin.OpenApiPluginConfiguration
+import io.javalin.community.openapi.plugin.swagger.SwaggerConfiguration
+import io.javalin.community.openapi.plugin.swagger.SwaggerPlugin
+import io.javalin.plugin.bundled.CorsPluginConfig
 
 fun main() {
     val app = createApp()
@@ -32,46 +35,66 @@ fun createApp(): Javalin {
     val app = Javalin.create { config ->
         config.jsonMapper(JavalinJackson(objectMapper))
 
-        // OpenAPI/Swagger configuration
-        config.plugins.register(OpenApiPlugin { openApiConfig ->
-            openApiConfig.withDefinitionConfiguration { _, definition ->
-                definition.withInfo { info ->
-                    info.title = "JavalinRest API"
-                    info.version = "1.0.0"
-                    info.description = "Minimal REST API with Javalin"
-                }
-                definition.withServer { server ->
-                    server.url = "http://localhost:8080"
-                    server.description = "Local server"
-                }
-            }
-        })
-
-        config.plugins.register(SwaggerPlugin { swaggerConfig ->
-            swaggerConfig.uiPath = "/swagger"
-            swaggerConfig.documentationPath = "/openapi"
-        })
-
+        // Enable CORS
         config.bundledPlugins.enableCors { cors ->
-            cors.addRule {
-                it.anyHost()
+            cors.addRule(CorsPluginConfig.CorsRule::anyHost)
+        }
+
+        // Register OpenAPI plugin
+        val openApiConfiguration = OpenApiPluginConfiguration()
+            .withDocumentationPath("/openapi")
+            .withDefinitionConfiguration { _, definition ->
+                definition
+                    .withOpenApiInfo { info ->
+                        info.title = "JavalinRest API"
+                        info.version = "1.0.0"
+                        info.description = "Minimal REST API with Javalin"
+                    }
+                    .withServer { server ->
+                        server.url = "http://localhost:8080"
+                        server.description = "Local server"
+                    }
             }
+
+        config.registerPlugin(OpenApiPlugin(openApiConfiguration))
+
+        // Register Swagger UI plugin
+        val swaggerConfiguration = SwaggerConfiguration()
+            .documentationPath("/openapi")
+            .uiPath("/swagger")
+
+        config.registerPlugin(SwaggerPlugin(swaggerConfiguration))
+
+        // Simple request logging
+        config.requestLogger.http { ctx, ms ->
+            println("${ctx.method()} ${ctx.path()} took ${ms}ms")
         }
     }
 
     // Register routes
-    app.apply {
-        get("/health") { ctx ->
-            ctx.json(mapOf("status" to "UP"))
-        }
+    app.get("/") { ctx ->
+        ctx.json(mapOf(
+            "message" to "JavalinRest API",
+            "version" to "1.0.0",
+            "endpoints" to mapOf(
+                "health" to "/health",
+                "users" to "/api/users",
+                "swagger" to "/swagger",
+                "openapi" to "/openapi"
+            )
+        ))
+    }
 
-        routes {
-            userController.registerRoutes(this)
-        }
+    app.get("/health") { ctx ->
+        ctx.json(mapOf("status" to "UP"))
+    }
 
-        exception(Exception::class.java) { e, ctx ->
-            ctx.status(500).json(mapOf("error" to (e.message ?: "Internal server error")))
-        }
+    // Register user routes
+    userController.registerRoutes(app)
+
+    // Global exception handler
+    app.exception(Exception::class.java) { e, ctx ->
+        ctx.status(500).json(mapOf("error" to (e.message ?: "Internal server error")))
     }
 
     return app
