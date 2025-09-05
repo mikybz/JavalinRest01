@@ -16,6 +16,12 @@ repositories {
     mavenCentral()
 }
 
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
+}
+
 dependencies {
     // Javalin - lightweight web framework
     implementation("io.javalin:javalin:6.3.0")
@@ -40,6 +46,11 @@ tasks.withType<KotlinCompile> {
     kotlinOptions {
         jvmTarget = "21"
     }
+}
+
+tasks.withType<JavaCompile> {
+    sourceCompatibility = "21"
+    targetCompatibility = "21"
 }
 
 tasks.test {
@@ -95,5 +106,13 @@ tasks.register("buildDockerImage") {
     doLast {
         println("Docker image built: javalinrest:latest")
         println("Run with: docker run -p 8080:8080 javalinrest:latest")
+    }
+}
+
+// Task to print Java version for debugging
+tasks.register("javaVersion") {
+    doLast {
+        println("Gradle is using Java: ${System.getProperty("java.version")}")
+        println("Java home: ${System.getProperty("java.home")}")
     }
 }
