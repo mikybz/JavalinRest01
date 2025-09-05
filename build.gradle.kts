@@ -35,6 +35,7 @@ dependencies {
     // Testing
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.2")
+    testImplementation("io.javalin:javalin-testtools:6.7.0")
     testImplementation("io.rest-assured:rest-assured:5.5.0")
     testImplementation("io.rest-assured:kotlin-extensions:5.5.0")
     testImplementation("org.assertj:assertj-core:3.26.3")
