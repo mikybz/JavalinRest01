@@ -1,0 +1,27 @@
+## Get all
+GET http://localhost:8080/api/users
+Accept: application/json
+
+
+## Get one
+GET http://localhost:8080/api/users
+Accept: application/json
+
+
+###
+POST http://localhost:8080/api/users
+accept: application/json
+Content-Type: application/json
+
+{
+  "username": "mikz",
+  "email": "mikaelvalen@gmail.com",
+  "firstName": "Mikael",
+  "lastName": "Valen-Sendstad"
+}
+
+#### Get mikz
+GET http://localhost:8080/api/users/29489f60-d9e4-4077-9b67-c435671432f1
+accept: application/json
+
+
