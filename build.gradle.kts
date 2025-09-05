@@ -19,21 +19,15 @@ repositories {
 dependencies {
     // Javalin - lightweight web framework
     implementation("io.javalin:javalin:6.3.0")
-
-    // Javalin OpenAPI plugin for auto-generation
-    implementation("io.javalin.community.openapi:javalin-openapi-plugin:6.3.0")
-
+    
     // JSON serialization
     implementation("com.fasterxml.jackson.core:jackson-databind:2.17.2")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.17.2")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.2")
-
-    // Swagger UI
-    implementation("io.javalin.community.openapi:javalin-swagger-plugin:6.3.0")
-
+    
     // Logging
     implementation("org.slf4j:slf4j-simple:2.0.16")
-
+    
     // Testing
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.2")
@@ -70,7 +64,6 @@ tasks.withType<ShadowJar> {
     minimize {
         exclude(dependency("org.slf4j:.*"))
         exclude(dependency("com.fasterxml.jackson.*:.*"))
-        exclude(dependency("io.javalin.community.openapi:.*"))
     }
 }
 
