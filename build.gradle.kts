@@ -88,3 +88,29 @@ tasks.register("buildDockerImage") {
         println("Run with: docker run -p 8080:8080 javalinrest:latest")
     }
 }
+
+tasks.create<Zip>("distribution") {
+    dependsOn("build")
+    archiveFileName.set("javalinrest-dist.zip")
+    destinationDirectory.set(file("$buildDir/dist"))
+
+    from("build/libs") {
+        include("*.jar")
+    }
+    from(configurations.runtimeClasspath) {
+        into("lib")
+    }
+    from("src/main/resources") {
+        into("resources")
+    }
+}
+
+distributions {
+    main {
+        contents {
+            from("build/classes/kotlin/main")
+            from("build/resources/main")
+            from(configurations.runtimeClasspath)
+        }
+    }
+}
